@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wavelet
+GenericName=Music Player
+Comment=Modern music player with equalizer, visualizer and waveform seek bar
+Exec=wavelet %F
+Icon=wavelet
+Terminal=false
+Categories=AudioVideo;Audio;Player;Music;
+MimeType=audio/mpeg;audio/flac;audio/ogg;audio/x-wav;audio/mp4;audio/aac;audio/x-mpegurl;
+StartupWMClass=Wavelet
+Keywords=music;audio;player;equalizer;visualizer;

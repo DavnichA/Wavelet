@@ -1,0 +1,56 @@
+[package]
+name = "wavelet"
+version = "0.1.0"
+edition = "2024"
+description = "Wavelet — a modern cross-platform desktop music player with cover art, equalizer, visualizer and waveform seek bar"
+license = "MIT"
+readme = "README.md"
+keywords = ["audio", "music-player", "egui", "equalizer", "visualizer"]
+categories = ["multimedia::audio", "gui"]
+authors = ["DavnichA"]
+
+[dependencies]
+dirs = "7.0.0"
+eframe = "0.38.1"
+image = "0.25.10"
+lofty = "0.26.0"
+rfd = "0.18.0"
+rodio = "0.23.0"
+rustfft = "6.4.1"
+sys-locale = "0.3.2"
+
+# Dependencies (audio decoders, FFT) are slow without optimisation, which made
+# the waveform analysis take very long in debug builds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev]
+opt-level = 1
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
+
+# `cargo deb` (Linux .deb package)
+[package.metadata.deb]
+name = "wavelet"
+maintainer = "DavnichA"
+section = "sound"
+priority = "optional"
+depends = "$auto, libasound2"
+extended-description = """\
+Wavelet is a modern desktop music player: cover art, 10-band equalizer, seven visualizer \
+styles, SoundCloud-style waveform seek bar, playlist library, pitch-preserving playback \
+speed for audiobooks, and a 10-language interface."""
+assets = [
+    ["target/release/wavelet", "usr/bin/", "755"],
+    ["packaging/linux/wavelet.desktop", "usr/share/applications/", "644"],
+    ["assets/icon-512.png", "usr/share/icons/hicolor/512x512/apps/wavelet.png", "644"],
+    ["assets/icon-256.png", "usr/share/icons/hicolor/256x256/apps/wavelet.png", "644"],
+    ["README.md", "usr/share/doc/wavelet/README", "644"],
+    ["LICENSE", "usr/share/doc/wavelet/copyright", "644"],
+]
