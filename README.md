@@ -38,8 +38,10 @@ Installers for every platform are attached to each
 | Linux (other) | `Wavelet-x.y.z-linux-x86_64.tar.gz` | Needs ALSA (`libasound2`) |
 
 > **The builds are not code-signed**, so the operating system shows a warning on first launch:
-> - **macOS:** right-click **Wavelet** → *Open* → *Open*. If macOS says the app is damaged, run
->   `xattr -dr com.apple.quarantine /Applications/Wavelet.app`.
+> - **macOS:** the first launch is blocked with "Apple could not verify…". Click **Done**, then open
+>   *System Settings → Privacy & Security*, scroll down and press **Open Anyway** next to Wavelet.
+>   (On macOS 14 and older, right-click → *Open* also works.) Or, once, in Terminal:
+>   `xattr -dr com.apple.quarantine /Applications/Wavelet.app`
 > - **Windows:** SmartScreen → *More info* → *Run anyway*.
 
 ## Keyboard shortcuts
