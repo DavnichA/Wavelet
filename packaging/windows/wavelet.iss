@@ -37,6 +37,20 @@ Source: "..\..\target\release\wavelet.exe"; DestDir: "{app}"; Flags: ignoreversi
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
+[Registry]
+; Make Wavelet appear in Explorer's "Open with" list for audio files (it does not become the default app).
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Wavelet"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\shell\open\command"; ValueType: string; ValueData: """{app}\wavelet.exe"" ""%1"""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".mp3"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".flac"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".ogg"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".wav"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".m4a"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".aac"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".mp4"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".m3u"; ValueData: ""; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\wavelet.exe\SupportedTypes"; ValueType: string; ValueName: ".m3u8"; ValueData: ""; Flags: uninsdeletekey
+
 [Icons]
 Name: "{group}\Wavelet"; Filename: "{app}\wavelet.exe"
 Name: "{autodesktop}\Wavelet"; Filename: "{app}\wavelet.exe"; Tasks: desktopicon
