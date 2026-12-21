@@ -133,8 +133,10 @@ pub struct App {
 impl App {
     fn new(cc: &eframe::CreationContext<'_>, initial: Vec<PathBuf>) -> Self {
         #[cfg(target_os = "macos")]
-        macos_open::set_repaint(&cc.egui_ctx);
-        macos_open::install();
+        {
+            macos_open::set_repaint(&cc.egui_ctx);
+            macos_open::install();
+        }
         ui::setup_style(&cc.egui_ctx);
         let saved = settings::Settings::load();
         let lang_pref = saved.language;
@@ -265,6 +267,7 @@ impl App {
 
     /// Files handed over by the OS while running (macOS "Open With" / double-click):
     /// they are added to the playlist and the first new track starts playing.
+    #[cfg(target_os = "macos")]
     pub fn open_external(&mut self, ctx: &egui::Context, paths: Vec<PathBuf>) {
         let start = self.tracks.len();
         self.add_paths(&paths);
