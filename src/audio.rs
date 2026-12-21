@@ -1,9 +1,9 @@
 use std::f32::consts::PI;
 use std::fs::File;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rodio::source::SeekError;
 use rodio::{ChannelCount, Decoder, DeviceSinkBuilder, MixerDeviceSink, Player, SampleRate, Source};
@@ -227,13 +227,40 @@ pub struct Engine {
     volume: f32,
     /// Position offset used when seeking is not supported natively.
     started: bool,
+    /// Set by the audio backend when the output stream died and must be rebuilt.
+    broken: Arc<AtomicBool>,
+    current: Option<PathBuf>,
+    /// Track + position + paused state to restore once the output device is back.
+    pending: Option<(PathBuf, Duration, bool)>,
+    last_recover: Option<Instant>,
+}
+
+/// Opens the default output device; stream errors raise `broken` instead of only being printed.
+fn open_sink(broken: &Arc<AtomicBool>) -> Result<MixerDeviceSink, String> {
+    let flag = broken.clone();
+    DeviceSinkBuilder::from_default_device()
+        .map_err(|e| e.to_string())
+        .and_then(|b| {
+            b.with_error_callback(move |e| {
+                eprintln!("audio stream error: {e}");
+                flag.store(true, Ordering::Relaxed);
+            })
+            .open_stream()
+            .map_err(|e| e.to_string())
+        })
+        .or_else(|e| DeviceSinkBuilder::open_default_sink().map_err(|_| e))
 }
 
 impl Engine {
     pub fn new() -> Result<Self, String> {
-        let sink = DeviceSinkBuilder::open_default_sink().map_err(|e| e.to_string())?;
+        let broken = Arc::new(AtomicBool::new(false));
+        let sink = open_sink(&broken)?;
         Ok(Self {
             sink,
+            broken,
+            current: None,
+            pending: None,
+            last_recover: None,
             player: None,
             shared: Shared::new(),
             volume: 1.0,
@@ -252,6 +279,7 @@ impl Engine {
         player.append(source);
         self.player = Some(player);
         self.started = true;
+        self.current = Some(path.to_path_buf());
         Ok(())
     }
 
@@ -260,6 +288,7 @@ impl Engine {
             p.stop();
         }
         self.started = false;
+        self.current = None;
         if let Ok(mut s) = self.shared.scope.lock() {
             s.clear();
         }
@@ -297,6 +326,39 @@ impl Engine {
             let _ = p.try_seek(pos);
         }
     }
+    /// Call regularly: if the output stream broke, reopens the device and resumes the track.
+    pub fn poll_recover(&mut self) {
+        if !self.broken.load(Ordering::Relaxed) && self.pending.is_none() {
+            return;
+        }
+        if self.last_recover.is_some_and(|t| t.elapsed() < Duration::from_secs(2)) {
+            return;
+        }
+        self.last_recover = Some(Instant::now());
+        if self.pending.is_none() {
+            if let Some(path) = self.current.clone() {
+                self.pending = Some((path, self.position(), self.is_paused()));
+            }
+        }
+        self.stop();
+        self.broken.store(false, Ordering::Relaxed);
+        match open_sink(&self.broken) {
+            Ok(sink) => self.sink = sink,
+            Err(_) => {
+                self.broken.store(true, Ordering::Relaxed); // try again shortly
+                return;
+            }
+        }
+        if let Some((path, pos, paused)) = self.pending.take() {
+            if self.load(&path).is_ok() {
+                self.seek(pos);
+                if paused {
+                    self.pause();
+                }
+            }
+        }
+    }
+
     pub fn set_speed(&self, v: f32) {
         self.shared.speed.store(v.to_bits(), Ordering::Relaxed);
     }

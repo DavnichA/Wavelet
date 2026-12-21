@@ -1,3 +1,5 @@
+#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+
 mod audio;
 mod i18n;
 mod meta;
@@ -644,6 +646,12 @@ impl eframe::App for App {
             if was_empty && !self.tracks.is_empty() {
                 self.play_index(&ctx, 0);
             }
+        }
+
+        // Output device changed or went away (headphones, Bluetooth, sample-rate switch…):
+        // reopen it and carry on from the same position.
+        if let Some(e) = self.engine.as_mut() {
+            e.poll_recover();
         }
 
         // Auto-advance.
