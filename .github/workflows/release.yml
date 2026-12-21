@@ -13,6 +13,7 @@ permissions:
 jobs:
   macos:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: macos-14, target: aarch64-apple-darwin }   # Apple Silicon
@@ -94,7 +95,7 @@ jobs:
 
   publish:
     needs: [macos, windows, linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && (needs.macos.result == 'success' || needs.windows.result == 'success' || needs.linux.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
