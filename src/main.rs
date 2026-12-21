@@ -2,6 +2,8 @@ mod audio;
 mod i18n;
 mod meta;
 mod library;
+#[cfg(target_os = "macos")]
+mod macos_open;
 mod settings;
 mod stretch;
 mod ui;
@@ -130,6 +132,9 @@ pub struct App {
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>, initial: Vec<PathBuf>) -> Self {
+        #[cfg(target_os = "macos")]
+        macos_open::set_repaint(&cc.egui_ctx);
+        macos_open::install();
         ui::setup_style(&cc.egui_ctx);
         let saved = settings::Settings::load();
         let lang_pref = saved.language;
@@ -256,6 +261,17 @@ impl App {
             e.set_speed(v);
         }
         self.save_settings();
+    }
+
+    /// Files handed over by the OS while running (macOS "Open With" / double-click):
+    /// they are added to the playlist and the first new track starts playing.
+    pub fn open_external(&mut self, ctx: &egui::Context, paths: Vec<PathBuf>) {
+        let start = self.tracks.len();
+        self.add_paths(&paths);
+        if self.tracks.len() > start {
+            self.view = View::Playlist;
+            self.play_index(ctx, start);
+        }
     }
 
     pub fn refresh_library(&mut self) {
@@ -600,6 +616,13 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        #[cfg(target_os = "macos")]
+        {
+            let opened = macos_open::take();
+            if !opened.is_empty() {
+                self.open_external(&ctx, opened);
+            }
+        }
         let now = Instant::now();
         let dt = now.duration_since(self.last_frame).as_secs_f32().min(0.1);
         self.last_frame = now;
@@ -648,6 +671,8 @@ fn app_icon() -> egui::IconData {
 }
 
 fn main() -> eframe::Result<()> {
+    #[cfg(target_os = "macos")]
+    macos_open::install_at_launch();
     let initial: Vec<PathBuf> = std::env::args().skip(1).map(PathBuf::from).collect();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

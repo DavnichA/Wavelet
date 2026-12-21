@@ -42,6 +42,35 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.music</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Audio file</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>mp3</string>
+        <string>flac</string>
+        <string>ogg</string>
+        <string>wav</string>
+        <string>m4a</string>
+        <string>aac</string>
+        <string>mp4</string>
+        <string>m3u</string>
+        <string>m3u8</string>
+      </array>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.audio</string>
+        <string>public.mp3</string>
+        <string>public.mpeg-4-audio</string>
+        <string>com.microsoft.waveform-audio</string>
+        <string>org.xiph.flac</string>
+        <string>public.m3u-playlist</string>
+      </array>
+    </dict>
+  </array>
 </dict>
 </plist>
 PLIST

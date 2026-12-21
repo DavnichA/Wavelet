@@ -103,7 +103,7 @@ Set `WAVELET_CONFIG_DIR` to use a different folder (portable mode).
 
 ## Known limitations
 
-- On macOS, opening an audio file from Finder with *Open With → Wavelet* does not load it yet; drag the files onto the player window instead.
+- On macOS, *Open With → Wavelet* needs the app to be in `/Applications` (or at least registered once by opening it).
 - Playback speed above 2× can sound slightly "watery" on music — this is typical of time-stretching.
 
 ## License

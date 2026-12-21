@@ -54,3 +54,8 @@ assets = [
     ["README.md", "usr/share/doc/wavelet/README", "644"],
     ["LICENSE", "usr/share/doc/wavelet/copyright", "644"],
 ]
+
+# macOS only: receive files opened from Finder ("Open With", double-click)
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSObject", "NSString", "NSURL", "NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "objc2-core-services"] }
