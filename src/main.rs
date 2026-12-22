@@ -97,6 +97,8 @@ pub struct App {
     pub shuffle: bool,
     pub repeat: Repeat,
     pub volume: f32,
+    /// Volume as last written to the settings file.
+    saved_volume: f32,
     /// Playback speed (pitch is preserved).
     pub speed: f32,
     pub lang: Lang,
@@ -160,7 +162,8 @@ impl App {
             current: None,
             shuffle: false,
             repeat: Repeat::Off,
-            volume: 1.0,
+            volume: saved.volume,
+            saved_volume: saved.volume,
             speed: saved.speed,
             lang,
             lang_pref,
@@ -196,7 +199,8 @@ impl App {
             history: Vec::new(),
             last_frame: Instant::now(),
         };
-        if let Some(e) = &app.engine {
+        if let Some(e) = app.engine.as_mut() {
+            e.set_volume(app.volume);
             e.set_speed(app.speed);
         }
         if initial.is_empty() && !app.library.is_empty() {
@@ -329,7 +333,7 @@ impl App {
     }
 
     pub fn save_settings(&self) {
-        let ok = settings::Settings { language: self.lang_pref, seek_style: self.seek_style, speed: self.speed }.save();
+        let ok = settings::Settings { language: self.lang_pref, seek_style: self.seek_style, speed: self.speed, volume: self.volume }.save();
         if !ok {
             eprintln!("wavelet: could not write settings file");
         }
@@ -663,6 +667,12 @@ impl eframe::App for App {
 
         ui::handle_keys(self, &ctx);
         ui::draw(self, ui);
+
+        // Remember the volume; while the slider is being dragged wait for the release.
+        if self.volume != self.saved_volume && !ctx.input(|i| i.pointer.any_down()) {
+            self.saved_volume = self.volume;
+            self.save_settings();
+        }
 
         if self.is_playing() || self.bars.iter().any(|b| *b > 0.001) {
             ctx.request_repaint_after(Duration::from_millis(16));

@@ -34,11 +34,13 @@ pub struct Settings {
     pub seek_style: SeekStyle,
     /// Playback speed, 1.0 = normal.
     pub speed: f32,
+    /// 0.0..=1.0; 0.0 = muted.
+    pub volume: f32,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { language: None, seek_style: SeekStyle::Line, speed: 1.0 }
+        Self { language: None, seek_style: SeekStyle::Line, speed: 1.0, volume: 1.0 }
     }
 }
 
@@ -88,6 +90,13 @@ impl Settings {
                         }
                     }
                 }
+                "volume" => {
+                    if let Ok(v) = v.trim().parse::<f32>() {
+                        if (0.0..=1.0).contains(&v) {
+                            s.volume = v;
+                        }
+                    }
+                }
                 _ => {}
             }
         }
@@ -96,10 +105,11 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "language={}\nseek_style={}\nspeed={}\n",
+            "language={}\nseek_style={}\nspeed={}\nvolume={}\n",
             self.language.map_or("auto", |l| l.code()),
             self.seek_style.code(),
-            self.speed
+            self.speed,
+            self.volume
         )
     }
 }
@@ -113,10 +123,10 @@ mod tests {
         for lang in [None, Some(Lang::Uk), Some(Lang::Zh)] {
             for seek_style in [SeekStyle::Line, SeekStyle::Waveform] {
                 for speed in [1.0f32, 1.5, 0.75] {
-                    let s = Settings { language: lang, seek_style, speed };
+                    let s = Settings { language: lang, seek_style, speed, volume: 0.35 };
                     assert_eq!(Settings::parse(&s.serialize()), s);
                 }
-                let s = Settings { language: lang, seek_style, speed: 1.0 };
+                let s = Settings { language: lang, seek_style, speed: 1.0, volume: 0.0 };
                 assert_eq!(Settings::parse(&s.serialize()), s);
             }
         }
@@ -130,5 +140,7 @@ mod tests {
         let s = Settings::parse("language=auto\nplaylist_menu=1\n");
         assert_eq!(s, Settings::default());
         assert_eq!(s.seek_style, SeekStyle::Line);
+        // files written before the volume was saved start at full volume
+        assert_eq!(s.volume, 1.0);
     }
 }
